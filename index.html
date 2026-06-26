@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>InstaClone v2.1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #fafafa; color: #262626; }
+  .hidden { display: none!important; }
+  .container { max-width: 470px; margin: 0 auto; }
+  .header { position: sticky; top: 0; background: white; border-bottom: 1px solid #dbdbdb; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+  .logo { font-family: 'Billabong', cursive; font-size: 28px; }
+  .btn { background: #0095f6; color: white; border: none; padding: 7px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn:disabled { opacity: 0.3; }
+  .btn-secondary { background: #efefef; color: #262626; }
+  .btn-danger { background: #ed4956; }
+  .btn-ghost { background: none; color: #0095f6; }
+  .card { background: white; border: 1px solid #dbdbdb; border-radius: 3px; margin-bottom: 24px; }
+  .card-header { padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+  .avatar-lg { width: 56px; height: 56px; }
+  .post-img { width: 100%; max-height: 600px; object-fit: cover; }
+  .post-actions { padding: 6px 16px; display: flex; gap: 16px; }
+  .action-btn { background: none; border: none; font-size: 24px; cursor: pointer; }
+  .action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .liked { color: #ed4956; }
+  .post-likes { padding: 0 16px; font-weight: 600; font-size: 14px; }
+  .post-caption { padding: 8px 16px; font-size: 14px; }
+  .post-time { padding: 0 16px 8px; font-size: 10px; color: #8e8e8e; text-transform: uppercase; }
+  .comment-box { border-top: 1px solid #efefef; padding: 12px 16px; display: flex; gap: 12px; }
+  .comment-input { border: none; outline: none; flex: 1; }
+  .comment-input:disabled { background: #fafafa; }
+  .comments { padding: 0 16px 8px; font-size: 14px; }
+  .comment { margin-bottom: 4px; }
+  .view-profile { cursor: pointer; }
+    input[type="file"] { display: none; }
+  .upload-label { background: #0095f6; color: white; padding: 7px 16px; border-radius: 8px; cursor: pointer; display: inline-block; }
+  .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-content { background: white; border-radius: 12px; width: 90%; max-width: 400px; }
+  .modal-header { padding: 16px; border-bottom: 1px solid #dbdbdb; text-align: center; font-weight: 600; }
+  .modal-body { padding: 16px; }
+  .profile-header { padding: 20px; display: flex; gap: 28px; }
+  .profile-stats { display: flex; gap: 20px; margin: 12px 0; }
+  .stat { text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+    #loginScreen { display: flex; align-items: center; justify-content: center; height: 100vh; }
+  .login-box { background: white; border: 1px solid #dbdbdb; padding: 40px; text-align: center; width: 350px; }
+    textarea,.input-field { width: 100%; border: 1px solid #dbdbdb; border-radius: 3px; padding: 9px; font-size: 14px; outline: none; background: #fafafa; }
+  .input-field { margin-bottom: 8px; }
+  .or-divider { display: flex; align-items: center; margin: 16px 0; color: #8e8e8e; font-size: 13px; font-weight: 600; }
+  .or-divider::before,.or-divider::after { content: ''; flex: 1; border-bottom: 1px solid #dbdbdb; }
+  .or-divider::before { margin-right: 16px; }
+  .or-divider::after { margin-left: 16px; }
+  .guest-banner { background: #0095f6; color: white; text-align: center; padding: 8px; font-size: 14px; }
+  .stories-container { background: white; border-bottom: 1px solid #dbdbdb; padding: 16px 0; overflow-x: auto; white-space: nowrap; }
+  .stories-container::-webkit-scrollbar { display: none; }
+  .story-item { display: inline-block; text-align: center; margin: 0 8px; cursor: pointer; }
+  .story-ring { width: 66px; height: 66px; border-radius: 50%; padding: 2px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+  .story-ring.viewed { background: #dbdbdb; }
+  .story-avatar { width: 100%; height: 100%; border-radius: 50%; border: 2px solid white; object-fit: cover; }
+  .story-username { font-size: 12px; margin-top: 4px; max-width: 66px; overflow: hidden; text-overflow: ellipsis; }
+  .add-story { position: relative; }
+  .add-story-icon { position: absolute; bottom: 0; right: 0; background: #0095f6; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 14px; line-height: 20px; border: 2px solid white; }
+  .story-viewer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a1a1a; z-index: 2000; }
+  .story-progress { display: flex; gap: 2px; padding: 8px; }
+  .progress-bar { flex: 1; height: 2px; background: rgba(255,255,255,0.3); border-radius: 2px; }
+  .progress-fill { height: 100%; background: white; width: 0%; border-radius: 2px; }
+  .story-header { padding: 12px; display: flex; align-items: center; gap: 8px; color: white; }
+  .story-content { width: 100%; height: calc(100% - 120px); display: flex; align-items: center; justify-content: center; }
+  .story-content img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .story-footer { padding: 16px; display: flex; gap: 12px; }
+  .story-input { flex: 1; background: none; border: 1px solid rgba(255,255,255,0.5); border-radius: 22px; padding: 8px 16px; color: white; }
+  .close-story { position: absolute; top: 16px; right: 16px; color: white; font-size: 28px; background: none; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1 class="logo" style="margin-bottom: 30px;">InstaClone</h1>
+      <button id="googleLoginBtn" class="btn" style="width: 100%; margin-bottom: 8px;">Continue with Google</button>
+
+      <div class="or-divider">OR</div>
+
+      <div id="phoneAuthSection">
+        <input type="tel" id="phoneInput" class="input-field" placeholder="+91 98765 43210">
+        <div id="recaptcha-container"></div>
+        <button id="sendOtpBtn" class="btn" style="width: 100%; margin-top: 8px;">Send OTP</button>
+      </div>
+
+      <div id="otpSection" class="hidden">
+        <input type="text" id="otpInput" class="input-field" placeholder="Enter 6-digit OTP">
+        <button id="verifyOtpBtn" class="btn" style="width: 100%; margin-top: 8px;">Verify & Login</button>
+      </div>
+
+      <div class="or-divider">OR</div>
+      <button id="guestBtn" class="btn btn-secondary" style="width: 100%;">Continue as Guest</button>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appScreen" class="hidden">
+    <div id="guestBanner" class="guest-banner hidden">
+      You're browsing as guest. <button class="btn-ghost" id="loginFromBanner">Log in</button> to like and comment.
+    </div>
+    <div class="header">
+      <h1 class="logo">InstaClone</h1>
+      <div>
+        <button id="createBtn" class="btn guest-hide">+</button>
+        <img id="navAvatar" class="avatar view-profile guest-hide" style="margin-left: 12px;">
+        <button id="headerLoginBtn" class="btn hidden">Log In</button>
+      </div>
+    </div>
+
+    <div class="stories-container" id="storiesBar"></div>
+    <div class="container" id="feedView"></div>
+    <div class="container hidden" id="profileView"></div>
+  </div>
+
+  <!-- CREATE POST MODAL -->
+  <div id="createModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">Create new post</div>
+      <div class="modal-body">
+        <img id="preview" style="width: 100%; display: none; margin-bottom: 12px;">
+        <label for="imageInput" class="upload-label" style="width: 100%; text-align: center;">Select from device</label>
+        <input type="file" id="imageInput" accept="image/*">
+        <textarea id="captionInput" placeholder="Write a caption..." rows="3" style="margin-top: 12px;"></textarea>
+        <button id="shareBtn" class="btn" style="width: 100%; margin-top: 12px;" disabled>Share</button>
+        <button id="cancelBtn" class="btn btn-secondary" style="width: 100%; margin-top: 8px;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY UPLOAD MODAL -->
+  <div id="storyModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">Add to your story</div>
+      <div class="modal-body">
+        <img id="storyPreview" style="width: 100%; display: none; margin-bottom: 12px;">
+        <label for="storyInput" class="upload-label" style="width: 100%; text-align: center;">Select photo</label>
+        <input type="file" id="storyInput" accept="image/*">
+        <button id="shareStoryBtn" class="btn" style="width: 100%; margin-top: 12px;" disabled>Share to Story</button>
+        <button id="cancelStoryBtn" class="btn btn-secondary" style="width: 100%; margin-top: 8px;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER -->
+  <div id="storyViewer" class="story-viewer hidden">
+    <button class="close-story" id="closeStory">&times;</button>
+    <div class="story-progress" id="storyProgress"></div>
+    <div class="story-header" id="storyHeader"></div>
+    <div class="story-content" id="storyContent"></div>
+    <div class="story-footer guest-hide">
+      <input type="text" class="story-input" placeholder="Reply..." id="storyReplyInput">
+      <button class="btn" id="sendStoryReply">Send</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp, getDoc, setDoc, where, getDocs, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiFzQw5i0SUUKFYENoI3z2fddOo0zGgHI",
+      authDomain: "dijanglung-store.firebaseapp.com",
+      projectId: "dijanglung-store",
+      storageBucket: "dijanglung-store.firebasestorage.app",
+      messagingSenderId: "518841624564",
+      appId: "1:518841624564:web:19430ed96d880b09a5fba1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let isGuest = false;
+    let selectedFile = null;
+    let selectedStoryFile = null;
+    let currentStories = [];
+    let currentStoryIndex = 0;
+    let storyTimer = null;
+    let confirmationResult = null;
+
+    // DOM
+    const loginScreen = document.getElementById('loginScreen');
+    const appScreen = document.getElementById('appScreen');
+    const feedView = document.getElementById('feedView');
+    const profileView = document.getElementById('profileView');
+    const createModal = document.getElementById('createModal');
+    const storyModal = document.getElementById('storyModal');
+    const storyViewer = document.getElementById('storyViewer');
+    const storiesBar = document.getElementById('storiesBar');
+    const guestBanner = document.getElementById('guestBanner');
+
+    // AUTH - Google
+    document.getElementById('googleLoginBtn').onclick = () => signInWithPopup(auth, provider).catch(err => alert('Google login failed: ' + err.message));
+
+    // AUTH - Phone
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'invisible' });
+
+    document.getElementById('sendOtpBtn').onclick = async () => {
+      const phoneNumber = document.getElementById('phoneInput').value;
+      if (!phoneNumber) return alert('Enter phone number with country code');
+      try {
+        confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier);
+        document.getElementById('phoneAuthSection').classList.add('hidden');
+        document.getElementById('otpSection').classList.remove('hidden');
+      } catch (err) {
+        alert('OTP Error: ' + err.message);
+        window.recaptchaVerifier.render().then(widgetId => grecaptcha.reset(widgetId));
+      }
+    };
+
+    document.getElementById('verifyOtpBtn').onclick = async () => {
+      const code = document.getElementById('otpInput').value;
+      if (!code) return;
+      try {
+        await confirmationResult.confirm(code);
+      } catch (err) {
+        alert('Invalid OTP: ' + err.message);
+      }
+    };
+
+    // GUEST MODE
+    document.getElementById('guestBtn').onclick = () => enterGuestMode();
+    document.getElementById('loginFromBanner').onclick = () => showLogin();
+    document.getElementById('headerLoginBtn').onclick = () => showLogin();
+
+    function enterGuestMode() {
+      isGuest = true;
+      currentUser = { uid: 'guest', displayName: 'Guest', photoURL: 'https://i.pravatar.cc/150?u=guest' };
+      loginScreen.classList.add('hidden');
+      appScreen.classList.remove('hidden');
+      guestBanner.classList.remove('hidden');
+      document.getElementById('headerLoginBtn').classList.remove('hidden');
+      document.querySelectorAll('.guest-hide').forEach(el => el.classList.add('hidden'));
+      loadFeed();
+      loadStories();
+      showFeedView();
+    }
+
+    function showLogin() {
+      isGuest = false;
+      signOut(auth);
+      loginScreen.classList.remove('hidden');
+      appScreen.classList.add('hidden');
+      guestBanner.classList.add('hidden');
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        isGuest = false;
+        currentUser = user;
+        await setDoc(doc(db, "users", user.uid), {
+          uid: user.uid,
+          displayName: user.displayName || user.phoneNumber,
+          photoURL: user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`,
+          followers: [],
+          following: []
+        }, { merge: true });
+
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+        guestBanner.classList.add('hidden');
+        document.getElementById('headerLoginBtn').classList.add('hidden');
+        document.querySelectorAll('.guest-hide').forEach(el => el.classList.remove('hidden'));
+        document.getElementById('navAvatar').src = user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`;
+        loadFeed();
+        loadStories();
+        showFeedView();
+      } else if (!isGuest) {
+        loginScreen.classList.remove('hidden');
+        appScreen.classList.add('hidden');
+      }
+    });
+
+    // NAVIGATION
+    document.getElementById('navAvatar').onclick = () =>!isGuest && showProfile(currentUser.uid);
+    document.getElementById('createBtn').onclick = () =>!isGuest && createModal.classList.remove('hidden');
+    document.getElementById('cancelBtn').onclick = () => closeModal();
+    document.getElementById('cancelStoryBtn').onclick = () => closeStoryModal();
+
+    function showFeedView() {
+      feedView.classList.remove('hidden');
+      profileView.classList.add('hidden');
+    }
+
+    // STORIES LOGIC
+    function loadStories() {
+      const cutoff = Timestamp.fromDate(new Date(Date.now() - 24*60*60*1000));
+      const q = query(collection(db, "stories"), where("createdAt", ">", cutoff), orderBy("createdAt", "desc"));
+
+      onSnapshot(q, async (snapshot) => {
+        const storiesByUser = {};
+        snapshot.forEach(doc => {
+          const story = {id: doc.id,...doc.data()};
+          if (!storiesByUser[story.userId]) storiesByUser[story.userId] = [];
+          storiesByUser[story.userId].push(story);
+        });
+
+        storiesBar.innerHTML = '';
+
+        if (!isGuest) {
+          const addStoryEl = document.createElement('div');
+          addStoryEl.className = 'story-item add-story';
+          addStoryEl.innerHTML = `
+            <div class="story-ring" style="background: #dbdbdb;">
+              <img src="${currentUser.photoURL}" class="story-avatar">
+              <div class="add-story-icon">+</div>
+            </div>
+            <div class="story-username">Your story</div>
+          `;
+          addStoryEl.onclick = () => storyModal.classList.remove('hidden');
+          storiesBar.appendChild(addStoryEl);
+        }
+
+        for (const uid in storiesByUser) {
+          const userStories = storiesByUser[uid];
+          const userDoc = await getDoc(doc(db, "users", uid));
+          const userData = userDoc.data();
+          const hasViewedAll =!isGuest && userStories.every(s => s.viewers?.includes(currentUser.uid));
+
+          const storyEl = document.createElement('div');
+          storyEl.className = 'story-item';
+          storyEl.innerHTML = `
+            <div class="story-ring ${hasViewedAll? 'viewed' : ''}">
+              <img src="${userData.photoURL}" class="story-avatar">
+            </div>
+            <div class="story-username">${userData.displayName.split(' ')[0]}</div>
+          `;
+          storyEl.onclick = () => viewStories(uid, userStories);
+          storiesBar.appendChild(storyEl);
+        }
+      });
+    }
+
+    async function viewStories(userId, stories) {
+      currentStories = stories.sort((a,b) => a.createdAt.seconds - b.createdAt.seconds);
+      currentStoryIndex = 0;
+      storyViewer.classList.remove('hidden');
+      showStory();
+    }
+
+    function showStory() {
+      if (currentStoryIndex >= currentStories.length) {
+        closeStoryViewer();
+        return;
+      }
+
+      const story = currentStories[currentStoryIndex];
+      clearTimeout(storyTimer);
+
+      document.getElementById('storyProgress').innerHTML = currentStories.map((s,i) =>
+        `<div class="progress-bar"><div class="progress-fill" id="fill-${i}" style="width: ${i < currentStoryIndex? '100%' : '0%'}"></div></div>`
+      ).join('');
+
+      document.getElementById('storyHeader').innerHTML = `
+        <img src="${story.userPhoto}" class="avatar">
+        <strong>${story.userName}</strong>
+        <span style="opacity:0.6; font-size:12px;">${timeSince(story.createdAt.toDate())}</span>
+      `;
+
+      document.getElementById('storyContent').innerHTML = `<img src="${story.imageUrl}">`;
+
+      if (!isGuest) updateDoc(doc(db, "stories", story.id), { viewers: arrayUnion(currentUser.uid) });
+
+      const fill = document.getElementById(`fill-${currentStoryIndex}`);
+      fill.style.transition = 'width 5s linear';
+      setTimeout(() => fill.style.width = '100%', 50);
+      storyTimer = setTimeout(() => {
+        currentStoryIndex++;
+        showStory();
+      }, 5000);
+    }
+
+    document.getElementById('closeStory').onclick = closeStoryViewer;
+    function closeStoryViewer() {
+      storyViewer.classList.add('hidden');
+      clearTimeout(storyTimer);
+    }
+
+    storyViewer.onclick = (e) => {
+      if (e.target.id === 'storyViewer' || e.target.id === 'storyContent') {
+        const x = e.clientX;
+        if (x > window.innerWidth / 2) {
+          currentStoryIndex++;
+          showStory();
+        } else {
+          currentStoryIndex = Math.max(0, currentStoryIndex - 1);
+          showStory();
+        }
+      }
+    };
+
+    document.getElementById('storyInput').onchange = (e) => {
+      selectedStoryFile = e.target.files[0];
+      if (selectedStoryFile) {
+        document.getElementById('storyPreview').src = URL.createObjectURL(selectedStoryFile);
+        document.getElementById('storyPreview').style.display = 'block';
+        document.getElementById('shareStoryBtn').disabled = false;
+      }
+    };
+
+    document.getElementById('shareStoryBtn').onclick = async () => {
+      if (!selectedStoryFile || isGuest) return;
+      document.getElementById('shareStoryBtn').disabled = true;
+      document.getElementById('shareStoryBtn').textContent = 'Uploading...';
+
+      const imageRef = ref(storage, `stories/${currentUser.uid}/${Date.now()}`);
+      await uploadBytes(imageRef, selectedStoryFile);
+      const imageUrl = await getDownloadURL(imageRef);
+
+      await addDoc(collection(db, "stories"), {
+        userId: currentUser.uid,
+        userName: currentUser.displayName,
+        userPhoto: currentUser.photoURL,
+        imageUrl: imageUrl,
+        viewers: [],
+        createdAt: serverTimestamp()
+      });
+
+      closeStoryModal();
+    };
+
+    function closeStoryModal() {
+      storyModal.classList.add('hidden');
+      document.getElementById('storyPreview').style.display = 'none';
+      document.getElementById('storyInput').value = '';
+      document.getElementById('shareStoryBtn').disabled = true;
+      document.getElementById('shareStoryBtn').textContent = 'Share to Story';
+      selectedStoryFile = null;
+    }
+
+    async function showProfile(uid) {
+      feedView.classList.add('hidden');
+      profileView.classList.remove('hidden');
+      const userDoc = await getDoc(doc(db, "users", uid));
+      const userData = userDoc.data();
+      const isMe = uid === currentUser.uid;
+      const isFollowing =!isGuest && userData.followers.includes(currentUser.uid);
+      const postsQuery = query(collection(db, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"));
+      const postsSnap = await getDocs(postsQuery);
+      profileView.innerHTML = `
+        <div class="profile-header">
+          <img src="${userData.photoURL}" class="avatar avatar-lg">
+          <div style="flex: 1;">
+            <h2>${userData.displayName}</h2>
+            <div class="profile-stats">
+              <div class="stat"><strong>${postsSnap.size}</strong><br>posts</div>
+              <div class="stat"><strong>${userData.followers.length}</strong><br>followers</div>
+              <div class="stat"><strong>${userData.following.length}</strong><br>following</div>
+            </div>
+            ${!isMe &&!isGuest? `<button class="btn ${isFollowing? 'btn-secondary' : ''}" id="followBtn">${isFollowing? 'Following' : 'Follow'}</button>` : ''}
+            ${isMe &&!isGuest? `<button class="btn btn-danger" onclick="signOut(auth)">Logout</button>` : ''}
+          </div>
+        <div class="grid" id="profileGrid"></div>
+      `;
+      const grid = document.getElementById('profileGrid');
+      postsSnap.forEach(doc => { grid.innerHTML += `<img src="${doc.data().imageUrl}">`; });
+      if (!isMe &&!isGuest) {
+        document.getElementById('followBtn').onclick = async () => {
+          const userRef = doc(db, "users", uid);
+          const myRef = doc(db, "users", currentUser.uid);
+          await updateDoc(userRef, { followers: isFollowing? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+          await updateDoc(myRef, { following: isFollowing? arrayRemove(uid) : arrayUnion(uid) });
+          showProfile(uid);
+        };
+      }
+    }
+
+    document.getElementById('imageInput').onchange = (e) => {
+      selectedFile = e.target.files[0];
+      if (selectedFile) {
+        document.getElementById('preview').src = URL.createObjectURL(selectedFile);
+        document.getElementById('preview').style.display = 'block';
+        document.getElementById('shareBtn').disabled = false;
+      }
+    };
+
+    document.getElementById('shareBtn').onclick = async () => {
+      const caption = document.getElementById('captionInput').value;
+      if (!selectedFile || isGuest) return;
+      document.getElementById('shareBtn').disabled = true;
+      document.getElementById('shareBtn').textContent = 'Uploading...';
+      const imageRef = ref(storage, `posts/${currentUser.uid}/${Date.now()}`);
+      await uploadBytes(imageRef, selectedFile);
+      const imageUrl = await getDownloadURL(imageRef);
+      await addDoc(collection(db, "posts"), {
+        userId: currentUser.uid, userName: currentUser.displayName, userPhoto: currentUser.photoURL,
+        imageUrl: imageUrl, caption: caption, likes: [], createdAt: serverTimestamp()
+      });
+      closeModal();
+    };
+
+    function closeModal() {
+      createModal.classList.add('hidden');
+      document.getElementById('preview').style.display = 'none';
+      document.getElementById('captionInput').value = '';
+      document.getElementById('imageInput').value = '';
+      document.getElementById('shareBtn').disabled = true;
+      document.getElementById('shareBtn').textContent = 'Share';
+      selectedFile = null;
+    }
+
+    function loadFeed() {
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        feedView.innerHTML = '';
+        snapshot.forEach((docSnap) => {
+          const post = docSnap.data();
+          const postId = docSnap.id;
+          const isLiked =!isGuest && post.likes.includes(currentUser.uid);
+          const timeAgo = post.createdAt? timeSince(post.createdAt.toDate()) : 'now';
+          const postEl = document.createElement('div');
+          postEl.className = 'card';
+          postEl.innerHTML = `
+            <div class="card-header">
+              <img src="${post.userPhoto}" class="avatar view-profile" data-uid="${post.userId}">
+              <strong class="view-profile" data-uid="${post.userId}">${post.userName}</strong>
+            </div>
+            <img src="${post.imageUrl}" class="post-img">
+            <div class="post-actions">
+              <button class="action-btn ${isLiked? 'liked' : ''}" data-like="${postId}" ${isGuest? 'disabled' : ''}>${isLiked? '❤️' : '🤍'}</button>
+              <button class="action-btn" data-comment="${postId}" ${isGuest? 'disabled' : ''}>💬</button>
+            </div>
+            <div class="post-likes">${post.likes.length} likes</div>
+            <div class="post-caption"><strong>${post.userName}</strong> ${post.caption}</div>
+            <div class="comments" id="comments-${postId}"></div>
+            <div class="post-time">${timeAgo}</div>
+            <div class="comment-box">
+              <input type="text" class="comment-input" placeholder="${isGuest? 'Log in to comment' : 'Add a comment...'}" data-post="${postId}" ${isGuest? 'disabled' : ''}>
+              <button class="btn" style="background: none; color: #0095f6; padding: 0;" data-send="${postId}" ${isGuest? 'disabled' : ''}>Post</button>
+            </div>
+          `;
+          feedView.appendChild(postEl);
+          loadComments(postId);
+        });
+        document.querySelectorAll('[data-like]').forEach(btn => {
+          btn.onclick = async () => {
+            if (isGuest) return;
+            const postId = btn.dataset.like;
+            const postRef = doc(db, "posts", postId);
+            const postDoc = await getDoc(postRef);
+            const isLiked = postDoc.data().likes.includes(currentUser.uid);
+            await updateDoc(postRef, { likes: isLiked? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+          };
+        });
+        document.querySelectorAll('[data-send]').forEach(btn => { btn.onclick = () =>!isGuest && sendComment(btn.dataset.send); });
+        document.querySelectorAll('.view-profile').forEach(el => { el.onclick = () => showProfile(el.dataset.uid); });
+      });
+    }
+
+    async function sendComment(postId) {
+      if (isGuest) return;
+      const input = document.querySelector(`[data-post="${postId}"]`);
+      const text = input.value.trim();
+      if (!text) return;
+      await addDoc(collection(db, "posts", postId, "comments"), {
+        text: text, userId: currentUser.uid, userName: currentUser.displayName, createdAt: serverTimestamp()
+      });
+      input.value = '';
+    }
+
+    function loadComments(postId) {
+      const q = query(collection(db, "posts", postId, "comments"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        const container = document.getElementById(`comments-${postId}`);
+        if (!container) return;
+        container.innerHTML = '';
+        snapshot.forEach(doc => {
+          const comment = doc.data();
+          container.innerHTML += `<div class="comment"><strong>${comment.userName}</strong> ${comment.text}</div>`;
+        });
+      });
+    }
+
+    function timeSince(date) {
+      const seconds = Math.floor((new Date() - date) / 1000);
+      if (seconds < 60) return seconds + 's';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return minutes + 'm';
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + 'h';
+      const days = Math.floor(hours / 24);
+      return days + 'd';
+    }
+
+    document.getElementById('sendStoryReply').onclick = async () => {
+      if (isGuest) return alert('Log in to reply');
+      const text = document.getElementById('storyReplyInput').value.trim();
+      if (!text ||!currentStories[currentStoryIndex]) return;
+      const story = currentStories[currentStoryIndex];
+      console.log(`Reply to ${story.userName}: ${text}`);
+      document.getElementById('storyReplyInput').value = '';
+    };
+  </script>
+</body>
+</html>
